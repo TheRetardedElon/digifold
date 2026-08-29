@@ -1,3 +1,5 @@
+#![windows_subsystem = "windows"]
+
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use digifold_core::address::encode_dogecoin_uri;
 use digifold_core::backend::{BackendKind, ChainSource, Utxo};
