@@ -1,0 +1,18 @@
+[package]
+name = "digifold-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Digifold desktop wallet"
+
+[[bin]]
+name = "digifold-gui"
+path = "src/main.rs"
+
+[dependencies]
+digifold-core = { path = "../digifold-core" }
+eframe = { version = "0.31", default-features = true }
+serde_json.workspace = true
+
+[build-dependencies]
+winres = "0.1"

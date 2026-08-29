@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 · Invoices (payment requests) — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>06 · Invoices (payment requests)</h1>
+        <p class="lead">An invoice is a request: your address plus an optional amount. It is not a second chain, not a site credit, and not L1 final until a real transaction confirms.</p>
+      </header>
+
+      <section class="block">
+        <h2>Two different things</h2>
+        <table>
+          <thead><tr><th>Thing</th><th>What it is</th><th>On the chain?</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Your address</strong></td><td>P2PKH <code>D…</code> derived from the 12 words</td><td>The locking script people pay</td></tr>
+            <tr><td><strong>Invoice / payment request</strong></td><td>BIP21 <code>dogecoin:D…?amount=</code></td><td>No — a URI you send someone. They still broadcast a normal tx.</td></tr>
+            <tr><td><strong>Transaction</strong></td><td>Signed hex in a block</td><td>Yes. This is the money.</td></tr>
+          </tbody>
+        </table>
+        <p>The wallet works with only the first and the third. Invoices are a convenience so you do not paste “send 20 to D…” in chat as two separate pieces.</p>
+        <p><strong>Received coins are invoices too.</strong> When a UTXO appears, Digifold adds a <em>received</em> row. You label it:</p>
+        <table>
+          <thead><tr><th>Label</th><th>Means</th></tr></thead>
+          <tbody>
+            <tr><td>unlabeled</td><td>Not classified yet</td></tr>
+            <tr><td>transfer</td><td>Someone just sent DOGE (gift, “here you go”)</td></tr>
+            <tr><td>sale</td><td>They paid you for something</td></tr>
+            <tr><td>purchase</td><td>You paid them (when send is wired)</td></tr>
+            <tr><td>refund</td><td>Money coming back</td></tr>
+            <tr><td>other</td><td>Use the memo</td></tr>
+          </tbody>
+        </table>
+        <p>Labels and memos live in <code>%APPDATA%\Digifold\invoices.json</code> on this PC. The chain does not store them.</p>
+      </section>
+
+      <section class="block">
+        <h2>BIP21 (default, site not required)</h2>
+        <pre class="code">dogecoin:DYourAddressHere
+dogecoin:DYourAddressHere?amount=12.5</pre>
+        <p>Any Dogecoin wallet that understands BIP21 can open that. Core / Electrum / another Digifold. No gopastearth.com, no our nodes.</p>
+      </section>
+
+      <section class="block">
+        <h2>Optional POS URI</h2>
+        <p>If you later plug in a storefront, Digifold still parses <code>digifold://pay?id=&amp;koinu=</code>. That is a sale id for the register. It does not move coins. L1 is still a tx to your address.</p>
+        <div class="callout good">
+          <strong>Site is optional</strong>
+          If the website is down, addresses, invoices as BIP21, receive, and (once wired) send still work on public Dogecoin.
+        </div>
+      </section>
+      <p class="foot"><a href="05-sync-backends.html">Back</a> · <a href="07-keys-and-safety.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

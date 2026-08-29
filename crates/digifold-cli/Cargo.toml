@@ -1,0 +1,18 @@
+[package]
+name = "digifold-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Digifold command line (PC)"
+
+[[bin]]
+name = "digifold"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+digifold-core = { path = "../digifold-core" }
+hex.workspace = true
+rpassword = "7"
+serde_json.workspace = true

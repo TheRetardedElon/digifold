@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>11 · Ports &amp; layers — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>11 · Ports &amp; layers</h1>
+        <p class="lead">Every socket Digifold might use, and the ones it must never confuse. Operator box IPs do not belong in this hub.</p>
+      </header>
+
+      <section class="block">
+        <h2>Dogecoin Core (the public network)</h2>
+        <table>
+          <thead><tr><th>What</th><th>Mainnet</th><th>Testnet</th><th>Who binds it</th></tr></thead>
+          <tbody>
+            <tr><td>P2P gossip</td><td><code>:22556</code></td><td><code>:44556</code></td><td>Full nodes. Digifold Light does not.</td></tr>
+            <tr><td>JSON-RPC</td><td><code>:22555</code></td><td><code>:44555</code></td><td><code>dogecoind</code> on localhost. Optional Digifold backend.</td></tr>
+          </tbody>
+        </table>
+        <p>RPC is not the swarm. Never expose <code>22555</code> to the internet. Cookie / rpcpassword stay on disk next to Core, not in this repo.</p>
+      </section>
+
+      <section class="block">
+        <h2>Electrum-DOGE (Light)</h2>
+        <table>
+          <thead><tr><th>Host (public)</th><th>Port</th><th>TLS</th></tr></thead>
+          <tbody>
+            <tr><td>doge.aftrek.org</td><td>50002</td><td>yes</td></tr>
+            <tr><td>electrum1.cipig.net</td><td>20060</td><td>yes</td></tr>
+            <tr><td>electrum2.cipig.net</td><td>20060</td><td>yes</td></tr>
+            <tr><td>dogecoin.stackwallet.com</td><td>50022</td><td>yes</td></tr>
+            <tr><td>doge.aftrek.org</td><td>50001</td><td>no (last resort)</td></tr>
+          </tbody>
+        </table>
+        <p>Testnet Electrum endpoints are <strong>not shipped yet</strong>. Do not point mainnet Light at testnet, or you will see a nonsense height / empty balances.</p>
+      </section>
+
+      <section class="block">
+        <h2>GPE invoice HTTP</h2>
+        <p>Retail invoices are HTTPS to the GoPastEarth app, not a P2P port and not Electrum. This hub does not list operator IPs. If that service is down, L1 Digifold still works.</p>
+      </section>
+
+      <section class="block">
+        <h2>On-disk paths (do not mix)</h2>
+        <table>
+          <thead><tr><th>Path</th><th>Whose</th></tr></thead>
+          <tbody>
+            <tr><td><code>%APPDATA%\Digifold\wallet.bin</code></td><td>Digifold keys</td></tr>
+            <tr><td><code>%APPDATA%\Dogecoin\</code></td><td>Core Pro datadir (blocks, chainstate, optional wallet.dat)</td></tr>
+            <tr><td><code>%APPDATA%\Dogecoin\.cookie</code></td><td>Core RPC auth, if cookie mode</td></tr>
+          </tbody>
+        </table>
+        <p>Digifold never writes into the Core datadir. Core never writes <code>wallet.bin</code>.</p>
+      </section>
+
+      <section class="block">
+        <h2>ASCII topology</h2>
+        <pre class="ascii">                    public Electrum (TLS)
+                           │
+                    Digifold (keys)
+                     │            │
+                     │            └── optional 127.0.0.1:22555  →  dogecoind
+                     │                                              │
+                     │                                              ▼
+                     │                                    P2P :22556  ←→  other full nodes
+                     │                                              │
+    someone else's wallet ── their node / Electrum ────────────────┘
+                                                                    │
+                                                                 miners
+                                                                    │
+                                                              Dogecoin L1
+
+    GPE HTTPS ── invoices / receipts only (not L1 final)</pre>
+      </section>
+      <p class="foot"><a href="10-independent-wallets.html">Back</a> · <a href="12-getting-coins.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13 · Glossary — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>13 · Glossary</h1>
+        <p class="lead">Words this hub uses with a fixed meaning.</p>
+      </header>
+      <section class="block">
+        <table>
+          <thead><tr><th>Term</th><th>Meaning here</th></tr></thead>
+          <tbody>
+            <tr><td>Address</td><td>Base58Check encoding of a locking script’s hash. P2PKH mainnet starts with <code>D</code>.</td></tr>
+            <tr><td>AuxPoW</td><td>Merged-mine proof. Dogecoin blocks are not Bitcoin’s 80-byte header alone.</td></tr>
+            <tr><td>Broadcast</td><td>Push signed tx hex to Electrum or <code>sendrawtransaction</code>. Not “upload keys.”</td></tr>
+            <tr><td>Change</td><td>Leftover from spending a UTXO, paid back to an address you control (<code>…/1/i</code>).</td></tr>
+            <tr><td>Confirmation</td><td>The tx is in a block. One Dogecoin block ≈ one minute.</td></tr>
+            <tr><td>Electrum</td><td>Address-index protocol over TCP/TLS. Light backend.</td></tr>
+            <tr><td>Invoice</td><td>Payment request URI (BIP21). Not L1 until they broadcast a tx.</td></tr>
+            <tr><td>IBD</td><td>Initial block download. Full nodes only. Digifold does not IBD.</td></tr>
+            <tr><td>Koinu</td><td>1e-8 DOGE. Same unit Core uses (satoshi analogue).</td></tr>
+            <tr><td>Light</td><td>No local full node. Query Electrum. Default.</td></tr>
+            <tr><td>Mempool</td><td>Valid txs not yet in a block. Unconfirmed.</td></tr>
+            <tr><td>Mnemonic</td><td>12/24 BIP39 words. The backup of the wallet.</td></tr>
+            <tr><td>P2PKH</td><td>Pay-to-pubkey-hash. Default receive script.</td></tr>
+            <tr><td>P2SH+CLTV</td><td>Vault template. 2-of-2 or user timeout. No deposits until both branches sign.</td></tr>
+            <tr><td>Scripthash</td><td>Reversed SHA256 of scriptPubKey. Electrum’s lookup key.</td></tr>
+            <tr><td>UTXO</td><td>Unspent transaction output. A coin. Balance = sum of yours.</td></tr>
+            <tr><td>Watch-only</td><td>Node knows the address, not the key. Later optional for local Core.</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <p class="foot"><a href="12-getting-coins.html">Back</a> · <a href="../index.html">Hub</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

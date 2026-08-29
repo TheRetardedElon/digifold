@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 · Light · Core · P2P — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>05 · Light · Core · P2P</h1>
+        <p class="lead">Digifold is backend-agnostic. Default is Light so a normal PC does not run a full node. The trait is the contract; the GUI is a switch.</p>
+      </header>
+
+      <section class="block">
+        <h2>Comparison</h2>
+        <table>
+          <thead><tr><th></th><th>Light Electrum</th><th>Local Core Pro</th><th>Native P2P SPV</th></tr></thead>
+          <tbody>
+            <tr><td>Needs dogecoind on this PC</td><td>No</td><td>Yes</td><td>No</td></tr>
+            <tr><td>Downloads the chain</td><td>No</td><td>Yes (that node already did)</td><td>Headers only (future)</td></tr>
+            <tr><td>Who sees your addresses</td><td>The Electrum server</td><td>Your node</td><td>Peers (bloom leaks; AuxPoW work remaining)</td></tr>
+            <tr><td>Keys leave device</td><td>Never</td><td>Never</td><td>Never</td></tr>
+            <tr><td>tip()</td><td><span class="status solid"></span> headers.subscribe</td><td><span class="status solid"></span> getblockchaininfo</td><td>Not shipped</td></tr>
+            <tr><td>balance / utxos</td><td><span class="status solid"></span></td><td><span class="status gap"></span> use Light, or watch-only later</td><td>Not shipped</td></tr>
+            <tr><td>broadcast</td><td><span class="status solid"></span> API</td><td><span class="status solid"></span> sendrawtransaction</td><td>Not shipped</td></tr>
+            <tr><td>Status</td><td>Default in GUI</td><td>Optional toggle</td><td>AuxPoW ≠ 80-byte Bitcoin headers</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block">
+        <h2>The trait</h2>
+        <pre class="code">trait ChainSource {
+    fn tip(&self) -> Result&lt;Tip&gt;;
+    fn balance(&self, address: &amp;str) -> Result&lt;Balance&gt;;
+    fn utxos(&self, address: &amp;str) -> Result&lt;Vec&lt;Utxo&gt;&gt;;
+    fn broadcast(&self, raw_tx_hex: &amp;str) -> Result&lt;String&gt;; // txid
+}</pre>
+        <p><code>ElectrumClient</code> implements all four. <code>NodeClient</code> implements tip + broadcast. Balance/UTXO on local Core return a clear error: the node does not watch Digifold keys unless we <code>importaddress</code> later (watch-only, still no private key on the node).</p>
+      </section>
+
+      <div class="callout risk">
+        <strong>Do not copy Bitcoin SPV recipes blindly</strong>
+        Merged-mined blocks carry parent-chain proof (AuxPoW). Header sync must understand AuxPoW or it is not a proof of the Dogecoin chain. Shipping an 80-byte-only header walker would accept junk. That is why native P2P is after Light send, not before.
+      </div>
+
+      <section class="block">
+        <h2>Why Digifold is independent of Core Pro</h2>
+        <p>Core Pro is a full node + ImGui GUI over localhost RPC. Digifold is a keystore + signer + light client. They can live on the same PC. They do not share <code>wallet.dat</code>, MDBX, or LevelDB. A user who never installs Core Pro can still receive on Light. A user who already runs Core Pro can optionally broadcast through it.</p>
+      </section>
+      <p class="foot"><a href="04-send.html">Back</a> · <a href="06-invoices.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

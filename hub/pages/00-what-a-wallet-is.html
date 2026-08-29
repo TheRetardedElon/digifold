@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>00 · What a wallet is — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>00 · What a wallet is</h1>
+        <p class="lead">Digifold is not Dogecoin Core. It is not a bank. It holds the keys that prove you can spend coins the network already recorded.</p>
+      </header>
+
+      <section class="block">
+        <h2>Three jobs, four programs</h2>
+        <table>
+          <thead><tr><th>Thing</th><th>Job</th><th>Has your keys?</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Digifold</strong></td><td>Create addresses, reconstruct balance, sign payments</td><td>Yes — only here</td></tr>
+            <tr><td><strong>Electrum server</strong></td><td>Index: “which coins belong to this script?” Broadcast hex.</td><td>No. Sees addresses you query.</td></tr>
+            <tr><td><strong>Full node</strong> (<code>dogecoind</code>)</td><td>Check every block. Relay. Mine templates.</td><td>No (Digifold never imports the user key into the node)</td></tr>
+            <tr><td><strong>Miner / pool</strong></td><td>Put valid txs into the next ~1 minute block</td><td>No</td></tr>
+            <tr><td><strong>GoPastEarth</strong></td><td>Invoice / receipt for retail</td><td>Never the user private key</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block">
+        <h2>What the wallet file actually contains</h2>
+        <p><code>%APPDATA%\Digifold\wallet.bin</code> is an encrypted mnemonic (BIP39), plus which network it was created for. Magic <code>DGFOLD01</code>. Argon2id + ChaCha20-Poly1305.</p>
+        <p>It does <strong>not</strong> contain a balance field that is the source of truth. After unlock, Digifold derives <code>m/44'/3'/0'/0/i</code>, shows the P2PKH address, and asks the network what UTXOs exist for that address.</p>
+        <div class="callout good">
+          <strong>Someone can send you DOGE with Digifold closed</strong>
+          They only need your address. The network holds the coin until you spend it. When you open Digifold later, Light sync asks “what UTXOs exist for this address?” and you see the money.
+        </div>
+        <div class="callout warn">
+          <strong>Balance is not stored as a number in the wallet file</strong>
+          The wallet stores keys. The chain stores coins. Sync reconstructs the balance from UTXOs. Wipe Digifold without the 12 words and the GUI is gone; the coins are still on L1 — recoverable only with those words.
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>What Digifold never does</h2>
+        <ul>
+          <li>Run <code>ConnectBlock</code> or decide if a block is valid. That is <code>dogecoind</code> on the public network.</li>
+          <li>Download <code>blk*.dat</code> / chainstate. That is a full node. Light wallets do not IBD.</li>
+          <li>Put your private key on a GPE host, an Electrum server, or Core’s <code>wallet.dat</code>.</li>
+          <li>Change consensus: no new opcodes, no CSV, no GPE bit in the P2P handshake.</li>
+        </ul>
+      </section>
+      <p class="foot"><a href="../index.html">Hub</a> · <a href="01-topology.html">Next: topology</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

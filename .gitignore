@@ -1,0 +1,16 @@
+/target/
+/dist/
+.demo-appdata/
+wallet.bin
+wallet.json
+invoices.json
+**/*.rs.bk
+.DS_Store
+Thumbs.db
+.env
+*.cookie
+.idea/
+.vscode/
+*.pdb
+nsis-portable/
+assets/digifold-source.jpg

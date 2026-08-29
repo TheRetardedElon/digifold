@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 · Topology — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>01 · Topology</h1>
+        <p class="lead">Who is allowed to talk to whom. Digifold is a peer of the money system, not a process inside <code>dogecoind</code>.</p>
+      </header>
+
+      <section class="block">
+        <h2>Layers (what never mixes)</h2>
+        <div class="layer-stack">
+          <div class="layer-strip layer-l1">
+            <div class="layer-badge">L1 · public Dogecoin</div>
+            <h3>Blocks, mempool, miners</h3>
+            <p>AuxPoW, subsidy, scripts. Gossip on <code>:22556</code> (testnet <code>:44556</code>). This is the only place coins actually exist.</p>
+          </div>
+          <div class="layer-strip layer-l2">
+            <div class="layer-badge">Index · Electrum</div>
+            <h3>Address → UTXO lookup</h3>
+            <p>A full node plus an address index. Digifold asks it questions. Default path. No keys.</p>
+          </div>
+          <div class="layer-strip layer-l3">
+            <div class="layer-badge">Optional · local Core Pro</div>
+            <h3>JSON-RPC on localhost</h3>
+            <p><code>127.0.0.1:22555</code> (testnet <code>:44555</code>). Tip + <code>sendrawtransaction</code>. The node still does not hold Digifold keys.</p>
+          </div>
+          <div class="layer-strip layer-l4">
+            <div class="layer-badge">Optional · invoices</div>
+            <h3>Payment request URI</h3>
+            <p>BIP21 <code>dogecoin:…</code> on the device. A storefront is optional and never required for L1.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Default: Light (no local node)</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+flowchart LR
+  D[Digifold PC]
+  E[Electrum servers]
+  N1[Full node]
+  N2[Full node]
+  M[Miners]
+
+  D -->|"scripthash balance / UTXO / broadcast"| E
+  E --- N1
+  E --- N2
+  N1 --- N2
+  N1 --- M
+  N2 --- M
+          </pre>
+        </div>
+        <p>Electrum is an <em>index</em> over full nodes. You do not trust it with keys. You do trust it less than your own node for <strong>privacy</strong> (it sees the addresses you query). That is the Light tradeoff, and it is why a normal PC does not need 50+ GB of chain.</p>
+        <p>Shipped mainnet endpoints (tried in order, first success wins):</p>
+        <table>
+          <thead><tr><th>Host</th><th>Port</th><th>TLS</th></tr></thead>
+          <tbody>
+            <tr><td><code>doge.aftrek.org</code></td><td>50002</td><td>yes</td></tr>
+            <tr><td><code>electrum1.cipig.net</code></td><td>20060</td><td>yes</td></tr>
+            <tr><td><code>electrum2.cipig.net</code></td><td>20060</td><td>yes</td></tr>
+            <tr><td><code>dogecoin.stackwallet.com</code></td><td>50022</td><td>yes</td></tr>
+            <tr><td><code>doge.aftrek.org</code></td><td>50001</td><td>plain TCP fallback</td></tr>
+          </tbody>
+        </table>
+        <p>These are public Electrum-DOGE servers, not GPE boxes. TLS verifies certificates except the last fallback.</p>
+      </section>
+
+      <section class="block">
+        <h2>Optional: this PC already runs Core Pro</h2>
+        <p>Broadcast and tip can go to <code>127.0.0.1:22555</code> using the same cookie / <code>rpcuser</code>+<code>rpcpassword</code> as Core Pro. Keys still never enter the node.</p>
+        <p>Balance and UTXO list for a Digifold HD address still come from Light unless the node later gets a watch-only <code>importaddress</code>. Today, flipping the GUI to “This PC (Core Pro)” probes height; it does not magically see Digifold coins inside Core’s <code>wallet.dat</code>. Those are a different keystore.</p>
+      </section>
+
+      <section class="block">
+        <h2>Someone else on the swarm</h2>
+        <p>Their wallet talks to <em>their</em> node or <em>their</em> Electrum. That traffic hits the same P2P swarm. There is no Digifold-specific handshake. A payment is a normal Dogecoin transaction with your P2PKH script as an output. See <a href="10-independent-wallets.html">10 · Independent wallets</a>.</p>
+      </section>
+
+      <section class="block">
+        <h2>Later: native P2P</h2>
+        <p>Talk to <code>:22556</code> like a thin peer: <code>version</code> / <code>verack</code>, headers, <code>inv</code> / <code>getdata</code> / <code>tx</code>. Dogecoin <strong>AuxPoW</strong> means you cannot copy Bitcoin’s “80-byte header SPV” blindly. Merged-mined blocks carry parent-chain proof. Not shipped. Light send ships first.</p>
+      </section>
+
+      <section class="block">
+        <h2>Trust map</h2>
+        <table>
+          <thead><tr><th>Party</th><th>Can steal coins?</th><th>Can lie about balance?</th><th>Sees your addresses?</th></tr></thead>
+          <tbody>
+            <tr><td>Electrum</td><td>No (no keys)</td><td>Yes, until you check another source</td><td>Yes — the ones you query</td></tr>
+            <tr><td>Local Core</td><td>No (no keys)</td><td>Only if the node is on a fake chain (your IBD)</td><td>No, unless watch-only import</td></tr>
+            <tr><td>Miner</td><td>No, unless they reverse a block (hashpower)</td><td>N/A</td><td>Sees txs they mine</td></tr>
+            <tr><td>GPE</td><td>No user key. Vault is 2-of-2 + user timeout</td><td>Can lie about a receipt</td><td>Invoice metadata</td></tr>
+          </tbody>
+        </table>
+        <div class="callout info">
+          <strong>Why Light is still the default</strong>
+          A consumer PC should not run IBD to receive 20 DOGE. Electrum cannot move coins without the key. The remaining risk is a lying index (wrong balance / omitted UTXO). Mitigations later: query two servers, optional local Core cross-check, then AuxPoW-aware headers.
+        </div>
+      </section>
+      <p class="foot"><a href="00-what-a-wallet-is.html">Back</a> · <a href="02-utxo-and-balance.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

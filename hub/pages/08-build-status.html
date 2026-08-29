@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>08 · Built vs next — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>08 · Built vs next</h1>
+        <p class="lead">Honest status so we do not sell a send button that cannot spend.</p>
+      </header>
+      <section class="block">
+        <h2>Now</h2>
+        <ul>
+          <li><span class="status solid"></span> HD keys, P2PKH, encrypted <code>wallet.bin</code></li>
+          <li><span class="status solid"></span> Desktop GUI (create / unlock / receive / invoice QR)</li>
+          <li><span class="status solid"></span> Light Electrum: tip, balance, UTXO list, broadcast API</li>
+          <li><span class="status solid"></span> Optional local Core: tip + <code>sendrawtransaction</code></li>
+          <li><span class="status solid"></span> BIP21 invoices (<code>dogecoin:…</code>) + optional <code>digifold://pay</code> parse</li>
+          <li><span class="status partial"></span> Vault redeem script + address preview — no deposits</li>
+        </ul>
+      </section>
+      <section class="block">
+        <h2>What already moves money one way</h2>
+        <p><strong>Receive is live.</strong> Show the <code>D…</code> address. Pay it from any Dogecoin wallet. Light probe shows confirmed / unconfirmed. You do not need send wired to get paid.</p>
+      </section>
+      <section class="block">
+        <h2>Next (money movement the other way)</h2>
+        <ol>
+          <li>Coin select + fee + P2PKH sign (legacy, SIGHASH_ALL)</li>
+          <li>Change to <code>m/44'/3'/0'/1/i</code></li>
+          <li>Wire GUI Send → Electrum broadcast (optional Core RPC)</li>
+          <li>Testnet coins round-trip (needs testnet Electrum list + GUI network switch)</li>
+          <li>SQLite history cache</li>
+          <li>Native P2P (AuxPoW-aware) — after Light send works</li>
+        </ol>
+      </section>
+      <section class="block">
+        <h2>Repo layout</h2>
+        <pre class="ascii">C:\dogedev-wallet\
+  crates/digifold-core    keys, address, Electrum, RPC, GPE types, vault script
+  crates/digifold-gui     eframe desktop
+  crates/digifold-cli     new / address / node / invoice / vault-preview
+  hub/                    this DocHub
+  docs/ARCHITECTURE.md    short crate notes
+  docs/GPE.md             invoice / vault rules</pre>
+        <p>Independent of <code>C:\dogedev</code> (Core Pro). No consensus patch lives here.</p>
+      </section>
+      <p class="foot"><a href="07-keys-and-safety.html">Back</a> · <a href="../index.html">Hub</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

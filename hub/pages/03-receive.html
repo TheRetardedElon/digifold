@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · Someone pays you — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>03 · Someone pays you</h1>
+        <p class="lead">You do not “download funds from a node.” They publish a transaction that pays an address you can spend. The swarm carries it. Miners freeze it into a block. Digifold later recognizes it.</p>
+      </header>
+
+      <section class="block">
+        <h2>Step by step</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+sequenceDiagram
+  participant You as Digifold
+  participant Them as Their wallet
+  participant Net as Peers / Electrum
+  participant Miners as Miners
+  participant L1 as Blockchain
+
+  You->>You: Show receive address D...
+  Them->>Them: Build tx: their UTXO → your address
+  Them->>Them: Sign with THEIR key
+  Them->>Net: Broadcast signed tx
+  Net->>Miners: Gossip inv / tx
+  Miners->>L1: Include in a block (~1 min)
+  You->>Net: UTXOs for my scripthash?
+  Net->>You: 12 DOGE in txid… vout 0
+  You->>You: Balance updates
+          </pre>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>What “a node got me funds” actually means</h2>
+        <p>A node (theirs, a pool’s, a random peer, an Electrum server’s backing <code>dogecoind</code>) <strong>relayed and validated</strong> a transaction that listed your address as an output. It did not push a file to you. It did not call Digifold. There is no “credit API.”</p>
+        <p>Your wallet later <strong>recognizes</strong> that output because:</p>
+        <ul>
+          <li>the output script is P2PKH of HASH160(your compressed pubkey), and</li>
+          <li>only your private key can sign a spend of that UTXO.</li>
+        </ul>
+        <p>If you never open Digifold again, the coins still sit on L1 at that address. The 12 words are the recovery path.</p>
+      </section>
+
+      <section class="block">
+        <h2>You can be offline</h2>
+        <p>If your PC is off, they can still pay you. The coin sits on L1. When Digifold opens and Light syncs, the UTXO appears. No GPE, no Core on your machine required.</p>
+        <p>The unlocked wallet screen shows <strong>Your address</strong> at the top (copy / next / previous). Any Dogecoin wallet that can pay P2PKH can fill it. Coins for that index appear in the list underneath once Electrum sees mempool or a block.</p>
+      </section>
+
+      <section class="block">
+        <h2>What you give them</h2>
+        <table>
+          <thead><tr><th>You show</th><th>They need</th><th>They must not get</th></tr></thead>
+          <tbody>
+            <tr><td>P2PKH address <code>D…</code></td><td>That string (or a QR of it)</td><td>Mnemonic, passphrase, <code>wallet.bin</code></td></tr>
+            <tr><td>Optional invoice URI</td><td><code>dogecoin:D…?amount=</code> (BIP21)</td><td>Same — never keys</td></tr>
+          </tbody>
+        </table>
+        <p>The address is not secret. Digifold reuses the one receive address on purpose so the product stays simple. Reuse links payments on-chain (privacy), it does not let anyone steal coins.</p>
+      </section>
+
+      <div class="callout warn">
+        <strong>0-conf</strong>
+        Seeing the tx in mempool is not the same as a block. Policy may show it. Never call it final for large amounts. Dogecoin blocks are ~1 minute; wait for at least one confirmation for anything that matters.
+      </div>
+      <p class="foot"><a href="02-utxo-and-balance.html">Back</a> · <a href="04-send.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

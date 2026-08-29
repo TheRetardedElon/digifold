@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12 · Getting coins — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>12 · Getting coins</h1>
+        <p class="lead">Practical paths. Receive works today. Spend does not. Do not put rent money on a demo seed.</p>
+      </header>
+
+      <section class="block">
+        <h2>Today (mainnet Light)</h2>
+        <ol>
+          <li>Run <code>digifold-gui</code>, create or unlock a wallet, write the 12 words on paper.</li>
+          <li>Copy the receive address (the one <code>D…</code> on the wallet screen).</li>
+          <li>Pay it from <em>any</em> Dogecoin wallet: Core Pro on this PC, another machine, an exchange withdraw, a friend.</li>
+          <li>Wait. Unconfirmed can show once Electrum sees mempool. Confirmed after ~1 minute block.</li>
+          <li>The top bar’s on-chain amount should move. That is “the network got you funds.”</li>
+        </ol>
+        <div class="callout warn">
+          <strong>GUI is mainnet by default</strong>
+          The crate has <code>Network::Test</code> (version <code>0x71</code>, RPC <code>44555</code>) but the desktop create-wallet path starts on main. CLI <code>digifold --testnet new</code> writes a testnet mnemonic into the same <code>wallet.bin</code> location — do not mix. Testnet Electrum servers are not in <code>MAINNET_SERVERS</code>.
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>From Core Pro on this same PC</h2>
+        <p>Best smoke test for “independent wallet pays Digifold”:</p>
+        <ol>
+          <li>Core Pro unlocked, with a balance in <em>its</em> wallet.</li>
+          <li>Send a small amount to the Digifold <code>D…</code>.</li>
+          <li>Do not look for it in Core’s receive tab — it is not Core’s address.</li>
+          <li>Look in Digifold after a block. Light must be selected.</li>
+        </ol>
+      </section>
+
+      <section class="block">
+        <h2>Testnet (when we wire it)</h2>
+        <p>Testnet coins are worthless and the right place to prove send. Needed before a round-trip:</p>
+        <ul>
+          <li>GUI network switch + separate datadir / wallet file (do not reuse mainnet <code>wallet.bin</code>).</li>
+          <li>Testnet Electrum list (or always-on local <code>dogecoind -testnet</code> plus watch-only).</li>
+          <li>A faucet or a Core Pro testnet balance → Digifold testnet address → back.</li>
+        </ul>
+        <p>Until that exists, do not treat testnet as a funded Light path.</p>
+      </section>
+
+      <section class="block">
+        <h2>What cannot get you L1 coins</h2>
+        <ul>
+          <li>Creating a wallet. Keys ≠ coins.</li>
+          <li>A GPE receipt. Labeled not-final; different number.</li>
+          <li>Importing the address into Core without a tx. Watch-only shows coins that already exist; it does not mint them.</li>
+          <li>Fast Sync / AssumeUTXO. That is Core Pro catching up a node, not a wallet credit.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>Spending (not yet)</h2>
+        <p>Paste a payee and an amount in the GUI and you will still get “not wired yet.” The broadcast APIs exist; coin select + P2PKH sign do not. After that lands, the test is: Digifold → someone else’s address → they see it in <em>their</em> wallet. Same L1, independent software.</p>
+      </section>
+      <p class="foot"><a href="11-ports-and-layers.html">Back</a> · <a href="13-glossary.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

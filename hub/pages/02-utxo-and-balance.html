@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · UTXO &amp; balance — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>02 · UTXO &amp; balance</h1>
+        <p class="lead">Dogecoin does not keep a bank-style account. It keeps unspent outputs. Your “balance” is the sum of coins still locked to keys you hold.</p>
+      </header>
+
+      <section class="block">
+        <h2>A coin is a leftover</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+flowchart LR
+  TXin["Old tx: someone paid 50 DOGE to you"]
+  UTXO["UTXO: 50 DOGE · your address"]
+  SPEND["You spend 12 DOGE"]
+  TO["12 DOGE → payee"]
+  CH["38 DOGE − fee → your change address"]
+
+  TXin --> UTXO --> SPEND
+  SPEND --> TO
+  SPEND --> CH
+          </pre>
+        </div>
+        <p>You cannot “send 12 from a 50 pile” without consuming the whole 50 and making change. The 50-coin UTXO is destroyed; two new outputs are created. Digifold will do that math when send is wired.</p>
+        <p>Each UTXO is identified by <code>txid</code> + <code>vout</code> (output index) and an amount in <strong>koinu</strong> (1 DOGE = 100,000,000 koinu — same as Core).</p>
+      </section>
+
+      <section class="block">
+        <h2>What “your address” actually is</h2>
+        <ol>
+          <li>BIP39 mnemonic → 64-byte seed.</li>
+          <li>BIP32 master from HMAC-SHA512(<code>Bitcoin seed</code>, seed) — same string Bitcoin/Dogecoin HD wallets use.</li>
+          <li>Path <code>m/44'/3'/account'/change/index</code>. Coin type <code>3</code> is Dogecoin (SLIP-0044). Receive uses <code>change=0</code>.</li>
+          <li>Compressed secp256k1 pubkey → HASH160 → Base58Check with version <code>0x1E</code> mainnet (<code>D…</code>) or <code>0x71</code> testnet (<code>n…</code> / <code>m…</code>).</li>
+          <li>The locking script on L1 is P2PKH: <code>OP_DUP OP_HASH160 &lt;20-byte-hash&gt; OP_EQUALVERIFY OP_CHECKSIG</code>.</li>
+        </ol>
+        <p>Anyone can pay that script. Only the matching private key can produce a valid <code>scriptSig</code>.</p>
+      </section>
+
+      <section class="block">
+        <h2>How Digifold sees a balance today</h2>
+        <ol>
+          <li>Derive address <code>m/44'/3'/0'/0/i</code>.</li>
+          <li>Build Electrum <em>scripthash</em>: SHA256 of the P2PKH scriptPubKey, byte-reversed, hex. Servers do not index Base58 strings; they index that hash.</li>
+          <li>Ask <code>blockchain.scripthash.get_balance</code> and <code>listunspent</code>.</li>
+          <li>Show confirmed / unconfirmed. Unconfirmed is <strong>not final</strong> (mempool only).</li>
+        </ol>
+        <p>The GUI probe runs about every 8 seconds on a background thread. It does not block the render thread (same rule as Core Pro: never stall UI on network).</p>
+      </section>
+
+      <section class="block">
+        <h2>Confirmed vs unconfirmed vs invoice</h2>
+        <table>
+          <thead><tr><th>Number you might see</th><th>Where it lives</th><th>Spendable as L1?</th></tr></thead>
+          <tbody>
+            <tr><td>Confirmed koinu</td><td>In a block</td><td>Yes, once send is wired</td></tr>
+            <tr><td>Unconfirmed koinu</td><td>Mempool</td><td>Policy later; not “final”</td></tr>
+            <tr><td>Invoice / payment request</td><td>A URI you handed someone</td><td>No — not a UTXO until they broadcast</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <p class="foot"><a href="01-topology.html">Back</a> · <a href="03-receive.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digifold DocHub — wallet, ledger, topology</title>
+  <link rel="stylesheet" href="css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base=".">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>Digifold — DocHub</h1>
+        <p class="lead">
+          How a Dogecoin wallet actually gets money, sees the chain, and spends.
+          Keys stay on this device. The public network records coins. An invoice is a payment request (your address + amount), not a second chain.
+        </p>
+        <div class="meta-row">
+          <span class="pill live"><strong>PC GUI</strong> digifold-gui</span>
+          <span class="pill"><strong>Default sync</strong> Light / Electrum</span>
+          <span class="pill warn"><strong>Send</strong> not wired yet</span>
+          <span class="pill">Updated 2026-08-28</span>
+        </div>
+      </header>
+
+      <div class="callout info">
+        <strong>The short version</strong>
+        Nobody “pushes funds into Digifold.” Someone else (any wallet, any node) publishes a transaction that pays an address only your key can spend. Full nodes relay and miners freeze it into a block. Digifold later asks an Electrum index: “what unspent coins exist for this address?” That is receive. Spend is the reverse: Digifold signs locally, then broadcasts only the finished hex. Consensus never changes.
+      </div>
+
+      <section class="block">
+        <h2>One picture</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+flowchart TB
+  subgraph you [Your PC]
+    DF[Digifold]
+    KEYS[Keys in wallet.bin]
+    OPT[optional local dogecoind]
+    DF --- KEYS
+    DF -.-> OPT
+  end
+
+  subgraph someone [Someone else]
+    OW[Their wallet — Core, Electrum, exchange, another Digifold]
+    ON[Their node or their Electrum]
+    OW --> ON
+  end
+
+  EL[Electrum index]
+  P2P[Public P2P swarm :22556]
+  MINERS[Miners]
+  L1[(Dogecoin L1)]
+  INV[Invoice URI · optional]
+
+  DF -->|"ask UTXOs / broadcast hex"| EL
+  EL --> P2P
+  OPT -.-> P2P
+  ON --> P2P
+  P2P --> MINERS
+  MINERS --> L1
+  INV -.->|"not a tx until they pay"| DF
+          </pre>
+        </div>
+        <p class="diagram-caption">Digifold does not download the chain. Full nodes do. You own the keys; the network records coins. Their wallet never needs to know Digifold exists — only your address.</p>
+      </section>
+
+      <section class="block">
+        <h2>Four facts</h2>
+        <div class="grid grid-2">
+          <div class="card"><h3>A wallet is not a bank</h3><p>The file stores keys. Balance is reconstructed from unspent outputs on L1. If Digifold is closed, coins still exist.</p></div>
+          <div class="card"><h3>A node is not a vault</h3><p>A node validates and gossips. It does not “send you a file of funds.” It relays a tx that lists your address.</p></div>
+          <div class="card"><h3>Any wallet can pay you</h3><p>Core Pro, stock Core, Electrum-DOGE, an exchange withdraw, another Digifold. P2PKH <code>D…</code> is the public language.</p></div>
+          <div class="card"><h3>Spend is local signing</h3><p>Keys never leave the device. The network only hears signed bytes. GUI Send is not wired until that path is tested on testnet.</p></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Chapters</h2>
+        <div class="grid grid-2">
+          <a class="card" href="pages/00-what-a-wallet-is.html"><div class="num">00</div><h3>What a wallet is</h3><p>Not a node. Not a bank. Keys + the ability to sign.</p></a>
+          <a class="card" href="pages/01-topology.html"><div class="num">01</div><h3>Topology</h3><p>Who talks to whom. Wallet vs full node vs miner vs invoice URI.</p></a>
+          <a class="card" href="pages/02-utxo-and-balance.html"><div class="num">02</div><h3>UTXO &amp; balance</h3><p>Coins are leftovers of old payments, not an account number.</p></a>
+          <a class="card" href="pages/03-receive.html"><div class="num">03</div><h3>Someone pays you</h3><p>They send to your address. The network, not you, carries it.</p></a>
+          <a class="card" href="pages/04-send.html"><div class="num">04</div><h3>You pay someone</h3><p>Pick coins, sign locally, broadcast only the signed bytes.</p></a>
+          <a class="card" href="pages/05-sync-backends.html"><div class="num">05</div><h3>Light · Core · P2P</h3><p>Default Electrum. Optional local daemon. Native SPV later (AuxPoW).</p></a>
+          <a class="card" href="pages/06-invoices.html"><div class="num">06</div><h3>Invoices</h3><p>Payment request = address + amount. The tx is still L1.</p></a>
+          <a class="card" href="pages/07-keys-and-safety.html"><div class="num">07</div><h3>Keys &amp; safety</h3><p>12 words. Encrypted wallet.bin. Never on GPE hosts.</p></a>
+          <a class="card" href="pages/08-build-status.html"><div class="num">08</div><h3>Built vs next</h3><p>Honest status of the crate and GUI.</p></a>
+          <a class="card" href="pages/09-talk-to-the-network.html"><div class="num">09</div><h3>Talk to the network</h3><p>Electrum methods, the GUI probe, what “seeing the chain” means.</p></a>
+          <a class="card" href="pages/10-independent-wallets.html"><div class="num">10</div><h3>Independent wallets</h3><p>How Core, Electrum, an exchange, or another person actually pays you.</p></a>
+          <a class="card" href="pages/11-ports-and-layers.html"><div class="num">11</div><h3>Ports &amp; layers</h3><p>22556 gossip, 22555 RPC, Electrum TLS, GPE HTTP. What never mixes.</p></a>
+          <a class="card" href="pages/12-getting-coins.html"><div class="num">12</div><h3>Getting coins</h3><p>Practical paths today: another wallet, exchange, testnet. What is not ready.</p></a>
+          <a class="card" href="pages/13-glossary.html"><div class="num">13</div><h3>Glossary</h3><p>Address, UTXO, scripthash, AuxPoW, koinu, receipt.</p></a>
+        </div>
+      </section>
+      <p class="foot">Digifold · independent of the Core Pro repo · no consensus changes · no operator IPs in this hub</p>
+    </main>
+  </div>
+  <script src="js/nav.js"></script>
+  <script src="js/dochub.js"></script>
+</body>
+</html>

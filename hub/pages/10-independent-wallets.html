@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10 · Independent wallets — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>10 · Independent wallets</h1>
+        <p class="lead">How a node you do not run, or a wallet that has never heard of Digifold, actually gets you funds. The answer is: they pay a normal P2PKH output. Digifold is not in the conversation until it looks up the result.</p>
+      </header>
+
+      <section class="block">
+        <h2>There is no Digifold payment network</h2>
+        <p>Dogecoin addresses are a public encoding of a locking script. Any software that can create a transaction with that script as an output can pay you. They do not install a plugin. They do not call our API. They do not need GPE.</p>
+        <table>
+          <thead><tr><th>Their software</th><th>What they paste</th><th>How it hits L1</th></tr></thead>
+          <tbody>
+            <tr><td>Dogecoin Core / Core Pro</td><td>Your <code>D…</code></td><td>Their <code>dogecoind</code> <code>sendtoaddress</code> / GUI Send → P2P</td></tr>
+            <tr><td>Electrum-DOGE / another light wallet</td><td>Your <code>D…</code></td><td>Their Electrum broadcast</td></tr>
+            <tr><td>Exchange withdraw</td><td>Your <code>D…</code></td><td>The exchange’s hot wallet + their nodes</td></tr>
+            <tr><td>Another Digifold</td><td>Your <code>D…</code></td><td>Same as us, once send is wired</td></tr>
+            <tr><td>A miner paying a coinbase / pool payout</td><td>Your <code>D…</code></td><td>Coinbase or pool batch tx</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block">
+        <h2>What they construct (no Digifold required)</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+sequenceDiagram
+  participant Them as Their wallet
+  participant Node as Their node or Electrum
+  participant Swarm as Public P2P
+  participant Miner as A miner
+  participant You as Digifold later
+
+  Them->>Them: Decode D-address → HASH160
+  Them->>Them: Output: DUP HASH160 yourHash EQUALVERIFY CHECKSIG
+  Them->>Them: Sign THEIR inputs
+  Them->>Node: Broadcast
+  Node->>Swarm: inv / tx
+  Swarm->>Miner: mempool
+  Miner->>Miner: block (~1 min)
+  You->>You: Electrum listunspent
+          </pre>
+        </div>
+        <p>The output script is 25 bytes. Version byte <code>0x1E</code> on the address is how they know it is mainnet Dogecoin P2PKH. If they send to a Bitcoin address by mistake, that is a different version byte — the GUI should refuse it (send path must check network).</p>
+      </section>
+
+      <section class="block">
+        <h2>Same PC, two products</h2>
+        <p>You can run Core Pro and Digifold together. They do not share keys. To fund Digifold from Core’s <code>wallet.dat</code>:</p>
+        <ol>
+          <li>Copy Digifold’s receive address.</li>
+          <li>In Core Pro, Send that amount to that address (normal L1 pay).</li>
+          <li>Wait one block (or watch unconfirmed).</li>
+          <li>Digifold Light shows the UTXO. Core’s balance drops. Two wallets, one chain.</li>
+        </ol>
+        <p>That is also the cleanest test once send is wired: Core → Digifold → Core, testnet first.</p>
+      </section>
+
+      <section class="block">
+        <h2>What a “node operator” cannot do to you</h2>
+        <ul>
+          <li>They cannot “deposit” by writing a row in their database. If it is not an L1 tx paying your script, Digifold will not see it as on-chain.</li>
+          <li>They cannot spend your UTXO without your key (or a stolen mnemonic).</li>
+          <li>They <em>can</em> delay relay, or an Electrum can lie about balance. That is why large amounts wait for a confirmation you can check on a second source (a block explorer, or your own Core).</li>
+        </ul>
+        <div class="callout warn">
+          <strong>Custodial vs independent</strong>
+          If someone “credits your account” inside their app and never broadcasts a tx to your <code>D…</code>, that is not Digifold funds. That is their IOU. Digifold’s job is the L1 UTXO. An invoice URI is not a UTXO until they pay it.
+        </div>
+      </section>
+      <p class="foot"><a href="09-talk-to-the-network.html">Back</a> · <a href="11-ports-and-layers.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

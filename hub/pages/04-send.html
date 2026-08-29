@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · You pay someone — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>04 · You pay someone</h1>
+        <p class="lead">Digifold builds and signs the transaction. The network only hears the finished hex. Keys never leave the device. This path is specified here; the GUI button is not live until it is tested on testnet.</p>
+      </header>
+
+      <section class="block">
+        <h2>Step by step (the real send)</h2>
+        <div class="diagram">
+          <pre class="mermaid">
+sequenceDiagram
+  participant You as Digifold
+  participant Idx as Electrum
+  participant You2 as secp256k1 on device
+  participant Net as Electrum or Core RPC
+  participant Miners as Miners
+
+  You->>Idx: listunspent for our addresses
+  You->>You: Coin select + fee + change
+  You->>You2: Sign each P2PKH input (SIGHASH_ALL)
+  You->>Net: blockchain.transaction.broadcast hex
+  Net->>Miners: Gossip
+  Miners-->>You: Confirmation in ~1 minute
+          </pre>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>What must exist in the crate</h2>
+        <table>
+          <thead><tr><th>Piece</th><th>Now</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>List UTXOs (Electrum)</td><td><span class="status solid"></span> API in core</td><td><code>ChainSource::utxos</code></td></tr>
+            <tr><td>Coin select + fee</td><td><span class="status gap"></span> Next</td><td>Cover amount + fee; remainder → change</td></tr>
+            <tr><td>P2PKH sign</td><td><span class="status gap"></span> Next</td><td>Legacy Dogecoin (no SegWit). <code>scriptSig = &lt;sig&gt; &lt;pubkey&gt;</code></td></tr>
+            <tr><td>Change address</td><td><span class="status gap"></span> Next</td><td>Same receive address (one-address wallet)</td></tr>
+            <tr><td>Broadcast hex</td><td><span class="status partial"></span> Methods exist</td><td>Electrum <code>blockchain.transaction.broadcast</code> and Core <code>sendrawtransaction</code>. GUI Send not wired.</td></tr>
+          </tbody>
+        </table>
+        <p>GUI Send says “not wired yet” on purpose. Do not pretend a button spends until signatures are tested on testnet.</p>
+      </section>
+
+      <section class="block">
+        <h2>Signing rules (Dogecoin L1, not a GPE invention)</h2>
+        <ul>
+          <li>Each input points at a previous <code>txid:vout</code> you own.</li>
+          <li>The signature hashes the transaction with <code>SIGHASH_ALL</code> (typical pay).</li>
+          <li>Dogecoin has no SegWit. Txids are malleable in the Bitcoin-2015 sense. Do not build Lightning-style protocols on raw txids.</li>
+          <li>Fee = sum(inputs) − sum(outputs). Miners keep the difference. Too-low fee → stuck in mempool.</li>
+          <li>Dust outputs (tiny leftover) should be avoided; fold into fee rather than create an unspendable crumb.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>What the network sees</h2>
+        <p>Only the raw transaction hex. Not your mnemonic. Not which Electrum server you used. Not a “Digifold type” bit. A node that is not yours gossips it because it is valid, the same way it gossips a Core Qt spend.</p>
+        <pre class="ascii">inputs:  [txidA:0  (50 DOGE you received last week)]
+outputs: [payee P2PKH  12 DOGE]
+         [your change P2PKH  37.99 DOGE]
+fee:     0.01 DOGE  (example only)</pre>
+      </section>
+
+      <section class="block">
+        <h2>Unstick: CPFP</h2>
+        <p>If a send sits because the fee was too small, a <em>child</em> transaction that spends the change and pays a real fee can raise the package’s effective rate (child-pays-for-parent). That is an ops tool, not the retail path. It still waits for a block. It is not instant. It is not GPE.</p>
+      </section>
+      <p class="foot"><a href="03-receive.html">Back</a> · <a href="05-sync-backends.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

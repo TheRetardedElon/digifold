@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 · Keys &amp; safety — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>07 · Keys &amp; safety</h1>
+        <p class="lead">The 12 words are the wallet. The GUI is a viewer and a signing machine. Lose the words, lose the coins. Give the words away, give the coins away.</p>
+      </header>
+
+      <section class="block">
+        <h2>On disk</h2>
+        <p><code>%APPDATA%\Digifold\wallet.bin</code> — Argon2id + ChaCha20-Poly1305. Magic <code>DGFOLD01</code>. Isolated from Core’s MDBX/LevelDB and from <code>wallet.dat</code>.</p>
+        <p>Path: BIP39 → BIP32 <code>m/44'/3'/account'/change/index</code>. P2PKH version <code>0x1E</code> mainnet, <code>0x71</code> testnet. Coin type 3 on both (SLIP-0044).</p>
+        <p>Passphrase is the encryption of the file, not a BIP39 passphrase (25th word) unless we add that later. Empty file passphrase is refused.</p>
+      </section>
+
+      <section class="block">
+        <h2>One wallet, one address</h2>
+        <p>The GUI derives a single P2PKH receive address: <code>m/44'/3'/0'/0/0</code>. No Next/Previous. Copy it, hand it out, reuse it. Incoming coins and invoices all attach to that string.</p>
+        <p>HD is still under the hood (the 12 words can derive other indexes). The product does not cycle them. Change, when send is wired, comes back to the same address. You do not register it with a site or a node.</p>
+      </section>
+      <section class="block">
+        <h2>Rules</h2>
+        <ul>
+          <li>User private key never on GPE hosts, Electrum servers, or Core RPC.</li>
+          <li>No GPE bit in the P2P handshake.</li>
+          <li>No new opcodes. No CSV. Consensus frozen.</li>
+          <li>Vault: user can exit after locktime without us, or it does not ship.</li>
+          <li>Demo / log mnemonics are burned. Never send real DOGE to a seed that appeared in a terminal.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>What backup means</h2>
+        <table>
+          <thead><tr><th>You kept</th><th>You can</th></tr></thead>
+          <tbody>
+            <tr><td>12 words + (if used) BIP39 passphrase</td><td>Restore on any BIP44-DOGE wallet, including a future Digifold</td></tr>
+            <tr><td>Only <code>wallet.bin</code> + file passphrase</td><td>Unlock this install; if the file dies, coins are gone</td></tr>
+            <tr><td>Only the <code>D…</code> address</td><td>Receive forever; never spend</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="callout risk">
+        <strong>Demo seeds</strong>
+        Throwaway mnemonics used while developing are burned. Addresses that showed up in a debug session are not yours for mainnet money.
+      </div>
+      <p class="foot"><a href="06-invoices.html">Back</a> · <a href="08-build-status.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>

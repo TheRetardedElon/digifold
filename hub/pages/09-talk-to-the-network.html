@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>09 · Talk to the network — Digifold</title>
+  <link rel="stylesheet" href="../css/dochub.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body data-base="..">
+  <button type="button" class="nav-toggle">Menu</button>
+  <div class="shell">
+    <nav class="side" id="dochub-nav"></nav>
+    <main class="main">
+      <header class="hero">
+        <h1>09 · Talk to the network</h1>
+        <p class="lead">“See the chain” is not IBD. Digifold opens a TCP (usually TLS) session, asks four kinds of questions, and paints the answers. It never walks <code>blk*.dat</code>.</p>
+      </header>
+
+      <section class="block">
+        <h2>What “seeing” means in the GUI</h2>
+        <p>Every ~8 seconds a background thread runs <code>probe_chain</code>:</p>
+        <ol>
+          <li><code>tip()</code> — current height + which server answered.</li>
+          <li>If Light and we have an address: <code>balance()</code> — confirmed and unconfirmed koinu.</li>
+          <li>Paint the top bar. Errors show in red. The render thread does not block on sockets.</li>
+        </ol>
+        <p>That is the whole live view today. UTXO list is in the crate; the GUI does not dump every coin yet. Send will call <code>utxos()</code> then <code>broadcast()</code>.</p>
+      </section>
+
+      <section class="block">
+        <h2>Electrum protocol (Light)</h2>
+        <p>JSON-RPC, one object per line, newline-terminated. Not Bitcoin Core JSON-RPC. Not HTTP. Typical call:</p>
+        <pre class="code">{"id":1,"method":"blockchain.scripthash.get_balance","params":["&lt;scripthash&gt;"]}
+{"id":1,"result":{"confirmed":123456789,"unconfirmed":0}}</pre>
+        <table>
+          <thead><tr><th>Method</th><th>Digifold uses it for</th></tr></thead>
+          <tbody>
+            <tr><td><code>blockchain.headers.subscribe</code></td><td>Tip height (and header metadata we currently take height from)</td></tr>
+            <tr><td><code>blockchain.scripthash.get_balance</code></td><td>Confirmed / unconfirmed koinu</td></tr>
+            <tr><td><code>blockchain.scripthash.listunspent</code></td><td>UTXOs: tx_hash, tx_pos, value, height</td></tr>
+            <tr><td><code>blockchain.transaction.broadcast</code></td><td>Push signed hex; result is txid</td></tr>
+          </tbody>
+        </table>
+        <p>Scripthash construction (must match the server or you see zero forever):</p>
+        <ol>
+          <li>Decode Base58Check address → 20-byte HASH160.</li>
+          <li>Build P2PKH scriptPubKey <code>76 a9 14 &lt;hash&gt; 88 ac</code>.</li>
+          <li>SHA256 that script, reverse the 32 bytes, hex-encode.</li>
+        </ol>
+        <p>Connect: DNS → TCP 8s timeout → TLS (native-tls / Schannel on Windows) unless the last fallback port. Invalid certs are rejected on TLS endpoints. First server that answers wins; others are tried on failure.</p>
+      </section>
+
+      <section class="block">
+        <h2>Local Core JSON-RPC (optional)</h2>
+        <p>HTTP POST to <code>http://127.0.0.1:22555/</code> (testnet <code>44555</code>). Basic auth from:</p>
+        <ol>
+          <li><code>%APPDATA%\Dogecoin\.cookie</code> (or <code>testnet3\.cookie</code>), else</li>
+          <li><code>rpcuser</code> / <code>rpcpassword</code> in <code>dogecoin.conf</code>.</li>
+        </ol>
+        <p>Stock methods only: <code>getblockchaininfo</code>, <code>sendrawtransaction</code>. Digifold does not call <code>getnewaddress</code> for user funds — that would be Core’s wallet, a different keystore.</p>
+      </section>
+
+      <section class="block">
+        <h2>What a full node is doing (even when it is not yours)</h2>
+        <p>On <code>:22556</code> peers exchange:</p>
+        <pre class="ascii">version / verack     handshake
+inv                  "I have tx X / block Y"
+getdata              "send me X"
+tx / block           the payload
+getheaders / headers chain walk
+mempool / ping       housekeeping</pre>
+        <p>When someone pays you, <em>their</em> node (or their Electrum’s node) puts <code>inv</code> of that tx on the wire. Other nodes request it, validate scripts and values, keep it in mempool, and miners may include it. Digifold is not in that loop on Light. Digifold asks the index afterwards: “does this scripthash have a new UTXO?”</p>
+        <div class="callout info">
+          <strong>You do not need a listening port</strong>
+          Light is outbound-only to Electrum. You are not a peer. NAT does not matter. No <code>-listen</code>. That is why a laptop on hotel Wi-Fi can still see a payment.
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Native P2P (not shipped)</h2>
+        <p>A future backend would be a thin peer: handshake, header chain, filter or explicit address queries, then <code>tx</code> broadcast as inventory. The blocker is AuxPoW: Dogecoin block headers are not “80 bytes and you’re done.” Until that proof is implemented correctly, Light remains the honest client.</p>
+      </section>
+      <p class="foot"><a href="05-sync-backends.html">Back</a> · <a href="10-independent-wallets.html">Next</a></p>
+    </main>
+  </div>
+  <script src="../js/nav.js"></script>
+  <script src="../js/dochub.js"></script>
+</body>
+</html>
